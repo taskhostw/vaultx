@@ -1,0 +1,19 @@
+{
+  "name": "VaultX — Zero-Knowledge Cloud Vault",
+  "short_name": "VaultX",
+  "description": "Zero-Knowledge, Inode-Friendly & ACID Personal Cloud Storage",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1120",
+  "theme_color": "#1e40af",
+  "icons": [
+    {
+      "src": "/assets/img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

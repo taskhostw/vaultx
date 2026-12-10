@@ -1,0 +1,59 @@
+# VaultX — nginx + PHP-FPM template (UNTESTED: adapt paths, socket and TLS to your server).
+# Document root is public/. src/, storage/ and bin/ live outside it and are therefore never served.
+
+server {
+    listen 80;
+    server_name vault.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name vault.example.com;
+
+    # ssl_certificate     /etc/letsencrypt/live/vault.example.com/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/vault.example.com/privkey.pem;
+
+    root /var/www/vaultx/public;
+    index index.php;
+
+    # Encrypted chunks are up to ~16 MB (+ GCM tag / frame overhead).
+    client_max_body_size 20m;
+
+    # Never serve dotfiles
+    location ~ /\. { deny all; }
+
+    # Static security headers for assets (index.php and the API set their own headers in PHP)
+    add_header X-Content-Type-Options "nosniff" always;
+
+    # --- API front controller -------------------------------------------------
+    location ^~ /api/ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/api/index.php;
+        fastcgi_param SCRIPT_NAME     /api/index.php;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+
+        # Stream uploads/downloads instead of buffering whole chunks (keeps RAM low, lowers latency)
+        fastcgi_request_buffering off;
+        fastcgi_buffering off;
+        fastcgi_read_timeout 300s;
+        gzip off;   # ciphertext is incompressible; the client already gzips before encrypting
+    }
+
+    # --- Static files, with SPA fallback (also serves /s/<token> share pages) --
+    location / {
+        try_files $uri /index.php?$query_string;
+    }
+
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+    }
+
+    # Service worker must not be cached aggressively
+    location = /sw.js {
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+}

@@ -1,0 +1,21 @@
+# Environment & secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+**/.env
+
+# Runtime storage data (encrypted user data, logs, rate-limit state)
+# Slab files live in storage/slabs/t1/ and storage/slabs/t2/, so ignore recursively.
+storage/slabs/**
+!storage/slabs/.gitkeep
+storage/logs/*
+!storage/logs/.gitkeep
+storage/ratelimit/*
+!storage/ratelimit/.gitkeep
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
