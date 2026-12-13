@@ -1,6 +1,6 @@
 # VaultX
 
-**Kendi sunucunuzda barındırılan, sıfır-bilgi (zero-knowledge) kişisel bulut depolama — saf PHP + MySQL, framework yok, `vendor/` yok.**
+**Kendi sunucunuzda barındırılan, sıfır-bilgi (zero-knowledge) kişisel bulut depolama: saf PHP + MySQL, framework yok, `vendor/` yok.**
 
 Dosyalarınız makinenizden çıkmadan **tarayıcıda şifrelenir**. Sunucu yalnızca şifreli veriyi ve sarılmış (wrapped) anahtarları saklar;
 sunucu veya veritabanı tamamen ele geçirilse bile dosya içerikleri ve adları okunamaz. Arayüz bir Drive gibidir (klasörler, sürükle-bırak,
@@ -10,23 +10,23 @@ sunucu veya veritabanı tamamen ele geçirilse bile dosya içerikleri ve adları
 
 ## Artıları
 
-- **Zero-knowledge uçtan uca şifreleme** — AES-256-GCM; her dosya için rastgele anahtar (DEK); DEK'ler, kasa parolanızdan Web Crypto ile
+- **Zero-knowledge uçtan uca şifreleme:** AES-256-GCM; her dosya için rastgele anahtar (DEK); DEK'ler, kasa parolanızdan Web Crypto ile
   PBKDF2-SHA256 (≥ 600.000 iterasyon) kullanılarak türetilen ana anahtarla (KEK) sarılır. KEK yalnızca tarayıcı RAM'indedir.
   Dosya adı, MIME, boyut ve küçük resimler de şifrelidir. Her 16 MB'lık parça; dosyasına, sırasına ve toplam parça sayısına bağlı AAD ile
-  doğrulanır — parçalar fark edilmeden değiştirilemez, yer değiştirilemez, kesilemez.
-- **Zero-knowledge paylaşım linkleri** — `https://host/s/<token>#<ShareKey>`. Anahtar URL fragment'indedir; tarayıcılar bunu sunucuya asla
+  doğrulanır; parçalar fark edilmeden değiştirilemez, yer değiştirilemez, kesilemez.
+- **Zero-knowledge paylaşım linkleri:** `https://host/s/<token>#<ShareKey>`. Anahtar URL fragment'indedir; tarayıcılar bunu sunucuya asla
   göndermez. Linkler süreli (TTL) ve/veya okuma sayısı sınırlı olabilir.
-- **Dev dosyalar, küçük RAM** — her şey 16 MB parçalarla akıtılır (sunucuda 64 KB I/O tamponu). Doğrulandı: PHP `memory_limit=12M` ile
+- **Dev dosyalar, küçük RAM:** her şey 16 MB parçalarla akıtılır (sunucuda 64 KB I/O tamponu). Doğrulandı: PHP `memory_limit=12M` ile
   48 MB'lık yükleme ve indirme. Kaldığı yerden devam eden yüklemeler, varsayılan 2 eşzamanlı parça.
-- **Inode dostu depolama** — küçük dosyalar 256–512 MB'lık paket dosyalarına (`.vpack`) eklenir, büyük dosyalar (≥ 64 MB) kendi
+- **Inode dostu depolama:** küçük dosyalar 256–512 MB'lık paket dosyalarına (`.vpack`) eklenir, büyük dosyalar (≥ 64 MB) kendi
   konteynerine yazılır, klasörler sanaldır (0 inode). Inode kotalı hostingler için ideal.
-- **ACID metaveri, çökmeye dayanıklı yazma** — MySQL/InnoDB üzerinde iki fazlı append-commit: ofset rezerve et → baytları akıt → onayla.
+- **ACID metaveri, çökmeye dayanıklı yazma:** MySQL/InnoDB üzerinde iki fazlı append-commit: ofset rezerve et → baytları akıt → onayla.
   Yarım kalan parçalar otomatik temizlenir.
-- **Kendi kendine bakım** — cron ile çalışan "Governor" yalnızca sunucu boştayken çalışır (aktivite, load-average ve RAM kapıları;
+- **Kendi kendine bakım:** cron ile çalışan "Governor" yalnızca sunucu boştayken çalışır (aktivite, load-average ve RAM kapıları;
   20 sn / 64 MB bütçe) ve TTL **crypto-shredding**, yetim temizliği, copy-on-write sıkıştırma ve **bit-rot taraması** (CRC32C, anahtar gerekmez) yapar.
-- **Varsayılan olarak sağlamlaştırılmış** — Argon2id giriş hash'i (bilinmeyen kullanıcıda zamanlama eşitleme), TOTP 2FA (RFC 6238 +
+- **Varsayılan olarak sağlamlaştırılmış:** Argon2id giriş hash'i (bilinmeyen kullanıcıda zamanlama eşitleme), TOTP 2FA (RFC 6238 +
   kurtarma kodları, tekrar saldırısı koruması, sırlar diskte şifreli), CSRF, `__Host-` HttpOnly SameSite=Strict oturum, rate limit, sıkı CSP.
-- **Build adımı yok** — saf ES modülleri, npm yok. PHP hosting'e atıp çalıştırın.
+- **Build adımı yok:** saf ES modülleri, npm yok. PHP hosting'e atıp çalıştırın.
 
 ## Dürüst sınırlamalar
 
@@ -39,7 +39,7 @@ sunucu veya veritabanı tamamen ele geçirilse bile dosya içerikleri ve adları
 | **KDF** | Web Crypto Argon2/scrypt değil PBKDF2 sunar; zayıf parolaya kaba kuvvet, bellek-yoğun bir KDF'ye göre daha ucuzdur. Uzun bir parola kullanın (5+ rastgele kelime). |
 | **Metaveri sızıntısı** | Sunucu klasör ağacının şeklini, dosya boyutlarını (ve gzip sıkıştırılabilirliğini), parça sayılarını, zaman damgalarını, paylaşım aktivitesini ve isteklerin IP/UA bilgisini görür. Ad/MIME/küçük resimler şifrelidir. |
 | **Tek kullanıcı odaklı** | Ekip çalışma alanı, paylaşımlı klasör veya kullanıcı bazlı ACL yok. Paylaşım dosya başına linktir. Ek kullanıcılar kurulum betiğiyle eklenebilir. |
-| **İstemci tarafı arama** | Metaveri tarayıcıda çözülür ve RAM'de aranır — binlerce dosyada anlıktır, 100.000+ öğe için tasarlanmamıştır. |
+| **İstemci tarafı arama** | Metaveri tarayıcıda çözülür ve RAM'de aranır; binlerce dosyada anlıktır, 100.000+ öğe için tasarlanmamıştır. |
 | **Eksik özellikler** | Sürümleme, tekilleştirme (dedup), delta/masaüstü senkron istemcisi ve yerel mobil uygulama yok (kurulabilir PWA). Önizleme: görsel, PDF, metin/kod, ses, video. |
 | **Tarayıcı desteği** | 256 MB+ dosyaların doğrudan diske akıtılması File System Access API (Chromium) kullanır. Diğer tarayıcılarda Service Worker yedeği kullanılır (daha az test edildi). |
 | **Teknoloji** | PHP ≥ 8.3 (64-bit) ve MySQL 8.0+/MariaDB 10.6+ gerekir. Hedef Linux hosting'dir (Governor mümkünse `/proc/loadavg` okur). Arayüz şimdilik **yalnızca Türkçe**. |
@@ -88,7 +88,7 @@ Etkileşimsiz kurulum: `php bin/install.php --non-interactive --username=admin -
    engeller ve isteği `public/`'e yönlendirir. nginx için: [docs/nginx.conf.example](docs/nginx.conf.example) (test edilmemiş şablon).
 2. `.env.example` → `.env`; `APP_URL`, DB bilgilerini ayarlayın; `APP_ENV=production`, `APP_DEBUG=false` kalsın. **`.env`'i asla commit'lemeyin.**
 3. `chmod 600 .env`; `storage/` yalnızca PHP kullanıcısı tarafından yazılabilir olsun.
-4. Cron — 15 dakikada bir:
+4. Cron (15 dakikada bir):
    ```
    */15 * * * * /usr/bin/php /yol/vaultx/bin/governor.php >> /yol/vaultx/storage/logs/cron.log 2>&1
    ```
@@ -105,7 +105,7 @@ ikisi de gerekir. Aynı andan bir veritabanı dökümü ve `storage/slabs/` kopy
 ## Testler
 
 ```bash
-php tests/run.php     # TOTP vektörleri (RFC 6238), VPK1 çerçeve kodeği, bit-rot tespiti, statik korumalar — DB gerekmez
+php tests/run.php     # TOTP vektörleri (RFC 6238), VPK1 çerçeve kodeği, bit-rot tespiti, statik korumalar (DB gerekmez)
 ```
 
 Uçtan uca akış (giriş → kasa kurulumu → iki kademede 3 dosya yükleme → SHA-256'sı birebir aynı indirme → paylaşım linki → silme/crypto-shred →
@@ -118,3 +118,12 @@ Tehdit modeli ve açık bildirimi için [SECURITY.md](SECURITY.md). VaultX **ba�
 ## Lisans
 
 [MIT](LICENSE)
+
+## Yazar
+
+**Behçet Akbulut**, yapay zekâ ve full-stack yazılım geliştirici.
+
+- Proje sayfası: [behcet.tr/projeler/vaultx](https://behcet.tr/projeler/vaultx)
+- Web sitesi: [behcet.tr](https://behcet.tr)
+- LinkedIn: [linkedin.com/in/behcet-akbulut](https://www.linkedin.com/in/behcet-akbulut)
+- GitHub: [github.com/taskhostw](https://github.com/taskhostw)
